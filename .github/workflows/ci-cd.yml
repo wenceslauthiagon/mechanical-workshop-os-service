@@ -30,7 +30,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           cache: npm
           cache-dependency-path: package-lock.json
 
@@ -52,7 +52,8 @@ jobs:
           node -e "const fs=require('fs');const s=JSON.parse(fs.readFileSync('coverage/coverage-summary.json','utf8')).total;const min=80;for(const k of ['lines','statements','functions','branches']){if((s[k]?.pct ?? 0)<min){console.error('Coverage below threshold for '+k+': '+(s[k]?.pct ?? 0)+'% < '+min+'%');process.exit(1)}}console.log('Coverage threshold validated: >=80%')"
 
       - name: SonarQube scan
-        uses: SonarSource/sonarqube-scan-action@v5
+        if: ${{ secrets.SONAR_TOKEN != '' && secrets.SONAR_HOST_URL != '' }}
+        uses: sonarsource/sonarqube-scan-action@v6
         with:
           projectBaseDir: .
         env:
@@ -60,6 +61,7 @@ jobs:
           SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
 
       - name: SonarQube quality gate
+        if: ${{ secrets.SONAR_TOKEN != '' && secrets.SONAR_HOST_URL != '' }}
         uses: SonarSource/sonarqube-quality-gate-action@v1.2.0
         timeout-minutes: 5
         env:
